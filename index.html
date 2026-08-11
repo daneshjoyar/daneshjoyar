@@ -1561,5 +1561,82 @@ if(App.state.user) {
   document.getElementById('gate').style.display = 'none';
 }
 </script>
+  <script>
+// =============================================
+// PATCH: رفع مشکل دکمه‌های منو
+// =============================================
+(function() {
+  // اگر App وجود نداشت یا navigate نداشت، یک نسخه ساده بساز
+  if (typeof App === 'undefined' || typeof App.navigate !== 'function') {
+    console.warn(':warning: App.navigate وجود ندارد، یک نسخه جایگزین ساخته شد.');
+    
+    window.App = {
+      navigate: function(hash) {
+        // تغییر هش
+        location.hash = hash;
+        // نمایش صفحه مربوطه
+        document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+        const target = document.getElementById('screen-' + hash);
+        if (target) target.classList.add('active');
+        // دکمه بازگشت
+        document.getElementById('backBtn').style.display = (hash === 'home') ? 'none' : 'flex';
+        // تغییر عنوان
+        const titles = {
+          home: 'دانشجویار',
+          majors: 'رشته‌های دانشگاه',
+          search: 'جستجوی رشته',
+          quiz: 'تست هدایت تحصیلی',
+          livechat: 'چت آنلاین',
+          tuition: 'ماشین حساب شهریه',
+          news: 'اخبار و اطلاعیه‌ها',
+          favorites: 'علاقه‌مندی‌ها',
+          videos: 'ویدیوهای مشاوره‌ای',
+          contact: 'تماس با مشاور',
+          about: 'درباره ما',
+          compare: 'مقایسه رشته‌ها'
+        };
+        document.getElementById('pageTitle').innerHTML = titles[hash] || 'دانشجویار';
+        // تاریخچه
+        if (!window._history) window._history = [];
+        if (window._history[window._history.length-1] !== hash) {
+          window._history.push(hash);
+        }
+        // اسکرول به بالا
+        window.scrollTo(0, 0);
+      },
+      goBack: function() {
+        if (window._history && window._history.length > 1) {
+          window._history.pop();
+          const prev = window._history[window._history.length-1] || 'home';
+          this.navigate(prev);
+        } else {
+          this.navigate('home');
+        }
+      }
+    };
+    
+    // دکمه بازگشت
+    document.getElementById('backBtn').onclick = function() { App.goBack(); };
+    
+    // گوش دادن به تغییرات هش
+    window.addEventListener('hashchange', function() {
+      const hash = location.hash.replace('#', '') || 'home';
+      App.navigate(hash);
+    });
+    
+    // بارگذاری اولیه
+    if (location.hash) {
+      const hash = location.hash.replace('#', '');
+      App.navigate(hash);
+    } else {
+      App.navigate('home');
+    }
+    
+    console.log(':white_check_mark: Patch اعمال شد، دکمه‌ها کار می‌کنند.');
+  } else {
+    console.log(':white_check_mark: App از قبل وجود دارد و سالم است.');
+  }
+})();
+</script>
 </body>
 </html>
